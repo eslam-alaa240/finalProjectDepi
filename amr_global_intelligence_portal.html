@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMR Global Intelligence Portal | Power BI Analytics</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            abyss: '#060B16',
+            slateDeep: '#0F172A',
+            bioBlue: '#1E3A8A',
+            bioBright: '#2563EB',
+            bioCyan: '#38BDF8',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom Bio-Tech Background & Glassmorphism */
+    body {
+      background-color: #060B16;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(30, 58, 138, 0.18) 0%, transparent 50%);
+      background-attachment: fixed;
+      color: #F8FAFC;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(191, 219, 254, 0.16);
+      box-shadow: 0 12px 32px -8px rgba(2, 6, 23, 0.75);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 18px 38px -10px rgba(37, 99, 235, 0.25);
+    }
+
+    .tab-btn-active {
+      background: linear-gradient(135deg, #2563EB 0%, #1E3A8A 100%);
+      color: #FFFFFF;
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Circular Gauge Transition */
+    #gaugeProgress {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- ==================== 1. STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-blue-200/15 bg-[#060B16]/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#overview" class="flex items-center gap-3 group">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 shadow-lg shadow-blue-600/30 group-hover:scale-105 transition-transform">
+          <!-- Medical Shield/Cross SVG -->
+          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l7.5 3.2v6.1c0 5-3.2 9.4-7.5 10.7-4.3-1.3-7.5-5.7-7.5-10.7V5.7L12 2.5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8M8 12h8" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display text-lg font-extrabold tracking-tight text-white">AMR Intelligence</span>
+          <span class="block text-[11px] font-medium uppercase tracking-wider text-sky-400">Global Surveillance Portal</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#overview" class="hover:text-sky-400 transition-colors">Overview</a>
+        <a href="#dashboard" class="hover:text-sky-400 transition-colors">Live Dashboard</a>
+        <a href="#simulator" class="hover:text-sky-400 transition-colors">Risk Simulator</a>
+        <a href="#findings" class="hover:text-sky-400 transition-colors">Key Findings</a>
+        <a href="#datamodel" class="hover:text-sky-400 transition-colors">Data Model</a>
+      </nav>
+
+      <!-- Presentation QR Button -->
+      <div class="flex items-center gap-3">
+        <button id="openQrBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-500/10 px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-300 hover:bg-sky-500/20 hover:border-sky-400/60 transition-all">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 3h2m4 0h-2m0-3v6m-4-6h2" />
+          </svg>
+          <span>Presentation QR</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-20">
+
+    <!-- ==================== 2. HERO & ANIMATED KPI STRIP ==================== -->
+    <section id="overview" class="pt-12 pb-14 lg:pt-16">
+      <div class="text-center max-w-4xl mx-auto">
+        <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-blue-950/60 px-4 py-1.5 text-xs font-semibold text-sky-300 mb-6">
+          <span class="h-2 w-2 rounded-full bg-sky-400 animate-pulse"></span>
+          Power BI Epidemiological &amp; Genomic Analytics Showcase
+        </div>
+        <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+          Global Antimicrobial Resistance
+          <span class="bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">(AMR) Intelligence</span>
+        </h1>
+        <p class="mt-5 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          Interactive epidemiological &amp; genomic analytics across <strong class="text-white">3M bacterial isolates</strong>, <strong class="text-white">505K susceptibility tests</strong>, and <strong class="text-white">77 countries</strong>.
+        </p>
+
+        <!-- Hero CTA Buttons -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <a href="#dashboard" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 hover:brightness-110 transition-all">
+            <span>Explore Interactive Dashboard</span>
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+          <a href="#simulator" class="inline-flex items-center gap-2 rounded-xl border border-blue-200/20 bg-slate-900/70 px-6 py-3.5 text-sm font-semibold text-slate-200 hover:border-sky-400/50 hover:text-sky-300 transition-all">
+            <svg class="h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </svg>
+            <span>Launch Risk Simulator</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 6 Glassmorphic KPI Cards -->
+      <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div class="glass-card glass-card-hover rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-sky-300">Total Isolates</p>
+          <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-white kpi-counter" data-target="3" data-suffix="M" data-decimals="0">0M</p>
+          <p class="mt-1 text-[11px] text-slate-400">Genomic records</p>
+        </div>
+        <div class="glass-card glass-card-hover rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-sky-300">Total Tests</p>
+          <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-white kpi-counter" data-target="505" data-suffix="K" data-decimals="0">0K</p>
+          <p class="mt-1 text-[11px] text-slate-400">AST assays</p>
+        </div>
+        <div class="glass-card glass-card-hover rounded-xl p-4 sm:p-5 border-rose-400/30">
+          <p class="text-xs font-medium uppercase tracking-wider text-rose-300">Resistant Rate</p>
+          <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-rose-400 kpi-counter" data-target="19.39" data-suffix="%" data-decimals="2">0%</p>
+          <p class="mt-1 text-[11px] text-slate-400">Global baseline</p>
+        </div>
+        <div class="glass-card glass-card-hover rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-sky-300">Total Countries</p>
+          <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-white kpi-counter" data-target="77" data-suffix="" data-decimals="0">0</p>
+          <p class="mt-1 text-[11px] text-slate-400">Global coverage</p>
+        </div>
+        <div class="glass-card glass-card-hover rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-sky-300">Total Bioprojects</p>
+          <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-white kpi-counter" data-target="50" data-suffix="K" data-decimals="0">0K</p>
+          <p class="mt-1 text-[11px] text-slate-400">Research studies</p>
+        </div>
+        <div class="glass-card glass-card-hover rounded-xl p-4 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-sky-300">Total Biosamples</p>
+          <p class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-white kpi-counter" data-target="37" data-suffix="K" data-decimals="0">0K</p>
+          <p class="mt-1 text-[11px] text-slate-400">Unique samples</p>
+        </div>
+      </div>
+
+      <!-- Secondary Mini-Stat Pills -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <div class="inline-flex items-center gap-2 rounded-full border border-blue-200/15 bg-slate-900/70 px-3.5 py-1.5 text-xs text-slate-300">
+          <span class="text-slate-400">Avg Virulence Genes:</span>
+          <span class="font-bold text-sky-300">14.18</span>
+        </div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-blue-200/15 bg-slate-900/70 px-3.5 py-1.5 text-xs text-slate-300">
+          <span class="text-slate-400">Avg AMR Genes:</span>
+          <span class="font-bold text-sky-300">7.16</span>
+        </div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-blue-200/15 bg-slate-900/70 px-3.5 py-1.5 text-xs text-slate-300">
+          <span class="text-slate-400">% Intermediate:</span>
+          <span class="font-bold text-amber-300">2.06%</span>
+        </div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-blue-200/15 bg-slate-900/70 px-3.5 py-1.5 text-xs text-slate-300">
+          <span class="text-slate-400">% Susceptible-Dose Dependent:</span>
+          <span class="font-bold text-emerald-300">0.06%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. INTERACTIVE 5-PAGE DASHBOARD SHOWCASE ==================== -->
+    <section id="dashboard" class="py-12 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-400">5-Page Power BI Architecture</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Interactive Dashboard Showcase</h2>
+        </div>
+
+        <!-- Mode Switcher: Interactive Web Preview vs Embed Live Power BI -->
+        <div class="inline-flex rounded-xl border border-blue-200/20 bg-slate-900/80 p-1 self-start md:self-auto">
+          <button id="modeWebBtn" type="button" class="rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow">
+            Interactive Web Preview
+          </button>
+          <button id="modeEmbedBtn" type="button" class="rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+            Embed Live Power BI (iframe)
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE A: INTERACTIVE WEB PREVIEW -->
+      <div id="webPreviewContainer" class="glass-card rounded-2xl p-4 sm:p-6">
+        <!-- 5 Page Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-blue-200/15 pb-4 mb-6" role="tablist">
+          <button type="button" data-tab="tab-overview" class="dash-tab tab-btn-active rounded-xl border border-transparent px-4 py-2 text-xs sm:text-sm font-semibold transition-all">
+            1. Overview
+          </button>
+          <button type="button" data-tab="tab-resistance" class="dash-tab rounded-xl border border-blue-200/15 bg-slate-900/60 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+            2. Resistance Analysis
+          </button>
+          <button type="button" data-tab="tab-patterns" class="dash-tab rounded-xl border border-blue-200/15 bg-slate-900/60 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+            3. AMR Patterns
+          </button>
+          <button type="button" data-tab="tab-mdr" class="dash-tab rounded-xl border border-blue-200/15 bg-slate-900/60 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+            4. MDR &amp; Resistance
+          </button>
+          <button type="button" data-tab="tab-influencers" class="dash-tab rounded-xl border border-blue-200/15 bg-slate-900/60 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all">
+            5. Key Influencers
+          </button>
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <div id="tab-overview" class="tab-panel fade-in grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 rounded-xl border border-blue-200/15 bg-slate-950/60 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-display text-base font-bold text-white">Antibiotic Resistance Profile</h3>
+                <p class="text-xs text-slate-400">Top Antibiotics by Total Susceptibility Tests (K)</p>
+              </div>
+              <span class="rounded-lg bg-blue-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-300">Top 7 Antibiotics</span>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="chartAntibiotics"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-xl border border-blue-200/15 bg-slate-950/60 p-4 sm:p-5 flex flex-col justify-between">
+            <div class="mb-3">
+              <h3 class="font-display text-base font-bold text-white">Antimicrobial Susceptibility Profile</h3>
+              <p class="text-xs text-slate-400">Phenotype Breakdown across 505K Total Tests</p>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="chartPhenotype"></canvas>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-lg bg-slate-900/80 p-2 border border-blue-200/10">
+                <span class="text-slate-400">Susceptible:</span> <strong class="text-sky-400">314K (62.1%)</strong>
+              </div>
+              <div class="rounded-lg bg-slate-900/80 p-2 border border-blue-200/10">
+                <span class="text-slate-400">Resistant:</span> <strong class="text-rose-400">98K (19.39%)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: RESISTANCE ANALYSIS -->
+        <div id="tab-resistance" class="tab-panel hidden fade-in grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 rounded-xl border border-blue-200/15 bg-slate-950/60 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-display text-base font-bold text-white">Total Isolates by Year (2010–2026)</h3>
+                <p class="text-xs text-slate-400">Smooth longitudinal surveillance volume peaking at 282K in 2023</p>
+              </div>
+              <span class="rounded-lg bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-300">Peak: 282K</span>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="chartYearTrend"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-xl border border-blue-200/15 bg-slate-950/60 p-4 sm:p-5">
+            <h3 class="font-display text-base font-bold text-white">Decomposition Tree — Top % Resistant Paths</h3>
+            <p class="text-xs text-slate-400 mb-4">Highest resistance drill-down pathways by Host &amp; Context</p>
+            <div class="space-y-3">
+              <div class="rounded-xl border border-blue-200/10 bg-slate-900/75 p-3">
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-white">Environmental &rarr; Aeromonas salmonicida &rarr; Thailand</span>
+                  <span class="text-rose-400">100.00%</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-rose-500" style="width: 100%"></div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-blue-200/10 bg-slate-900/75 p-3">
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-white">Host: Bucephala &rarr; Shigella boydii</span>
+                  <span class="text-rose-400">94.44%</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-rose-400" style="width: 94.44%"></div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-blue-200/10 bg-slate-900/75 p-3">
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-white">Host: Swine (Agricultural Reservoir)</span>
+                  <span class="text-amber-300">78.38%</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-amber-400" style="width: 78.38%"></div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-blue-200/10 bg-slate-900/75 p-3">
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-white">Host: Gallus gallus domesticus (Poultry)</span>
+                  <span class="text-amber-300">72.31%</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-amber-400" style="width: 72.31%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: AMR PATTERNS -->
+        <div id="tab-patterns" class="tab-panel hidden fade-in grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 rounded-xl border border-blue-200/15 bg-slate-950/60 p-4 sm:p-5">
+            <h3 class="font-display text-base font-bold text-white">Top Bacterial Taxgroups by Total Tests</h3>
+            <p class="text-xs text-slate-400 mb-3">Dominance of E. coli &amp; Shigella (170K) and Salmonella enterica (143K)</p>
+            <div class="relative h-72 w-full">
+              <canvas id="chartTaxgroups"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-xl border border-blue-200/15 bg-slate-950/60 p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display text-base font-bold text-white">Genomic Burden &amp; MIC Distribution</h3>
+              <p class="text-xs text-slate-400 mb-4">Stress Genes vs Core AMR Genes &amp; Minimum Inhibitory Concentration</p>
+              <div class="space-y-3">
+                <div class="rounded-xl bg-slate-900/80 border border-blue-200/10 p-3.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-sky-300">Core AMR Genes vs MIC</span>
+                    <span class="text-xs font-bold text-white">0 – 50 Genes | MIC up to 1,000</span>
+                  </div>
+                  <p class="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                    Scatter analysis reveals distinct MIC plateaus (128, 256, 512, 1000) across isolates carrying 0–40 core AMR genes, with elevated resistance clustering above 10 genes.
+                  </p>
+                </div>
+                <div class="rounded-xl bg-slate-900/80 border border-blue-200/10 p-3.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-sky-300">Stress Genes Histogram</span>
+                    <span class="text-xs font-bold text-white">Peak: 105K Tests (2–3 Genes)</span>
+                  </div>
+                  <p class="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                    Right-skewed distribution concentrated between 0 and 5 stress genes, with a secondary clinical cluster between 15 and 25 genes.
+                  </p>
+                </div>
+                <div class="rounded-xl bg-slate-900/80 border border-blue-200/10 p-3.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-sky-300">Epi-Type &times; Isolation Source Matrix</span>
+                    <span class="text-xs font-bold text-emerald-300">0.06% Overall SDD</span>
+                  </div>
+                  <p class="mt-1.5 text-xs text-slate-400 leading-relaxed">
+                    Clinical isolates (0.13%) show higher susceptible-dose dependent rates than environmental/other isolates (0.02%), with hotspots in eye discharge and thoracentesis fluid.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MDR & RESISTANCE -->
+        <div id="tab-mdr" class="tab-panel hidden fade-in">
+          <div class="rounded-xl border border-blue-200/15 bg-slate-950/60 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-display text-base font-bold text-white">Multi-Drug Resistance (% MDR) by Bacterial Taxgroup</h3>
+                <p class="text-xs text-slate-400">Isolates resistant to &ge; 3 distinct antibiotic classes</p>
+              </div>
+              <span class="rounded-lg bg-rose-500/15 border border-rose-400/30 px-3 py-1 text-xs font-bold text-rose-300">Critical MDR Alert: 4 Taxa at 100%</span>
+            </div>
+            <div class="relative h-80 w-full">
+              <canvas id="chartMdr"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: KEY INFLUENCERS -->
+        <div id="tab-influencers" class="tab-panel hidden fade-in grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-2.5">
+            <div class="mb-2">
+              <h3 class="font-display text-base font-bold text-white">What increases the likelihood of Resistant phenotype?</h3>
+              <p class="text-xs text-slate-400">Power BI AI Key Influencers vs. 19.39% Global Baseline</p>
+            </div>
+            <!-- Influencer Ranking Cards -->
+            <div class="flex items-center justify-between rounded-xl border border-sky-400/30 bg-blue-950/50 px-4 py-3">
+              <span class="text-sm font-semibold text-white">Country is <strong class="text-sky-300">Taiwan</strong></span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-500/30">5.17x</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-blue-200/15 bg-slate-900/75 px-4 py-3">
+              <span class="text-sm font-medium text-slate-200">Country is <strong class="text-white">Greece</strong></span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600/80 text-xs font-bold text-white">5.17x</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-blue-200/15 bg-slate-900/75 px-4 py-3">
+              <span class="text-sm font-medium text-slate-200">Isolation source is <strong class="text-white">warwound</strong></span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600/80 text-xs font-bold text-white">5.17x</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-blue-200/15 bg-slate-900/75 px-4 py-3">
+              <span class="text-sm font-medium text-slate-200">Country is <strong class="text-white">Afghanistan</strong></span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-sky-200">5.16x</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-blue-200/15 bg-slate-900/75 px-4 py-3">
+              <span class="text-sm font-medium text-slate-200">Isolation source is <strong class="text-white">manure</strong></span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-sky-200">5.16x</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-blue-200/15 bg-slate-900/75 px-4 py-3">
+              <span class="text-sm font-medium text-slate-200">Isolation source is <strong class="text-white">abattoir / raw food carcass</strong></span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-sky-200">5.16x</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 rounded-xl border border-blue-200/15 bg-slate-950/60 p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display text-base font-bold text-white">Resistance Rate vs. Global Average (19.39%)</h3>
+              <p class="text-xs text-slate-400 mb-3">High-impact countries &amp; sources compared against global baseline</p>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="chartInfluencers"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE B: EMBED LIVE POWER BI (IFRAME) -->
+      <div id="powerBiEmbedContainer" class="hidden glass-card rounded-2xl p-5 sm:p-6 fade-in">
+        <div class="flex flex-col sm:flex-row gap-3 mb-5">
+          <input id="pbiUrlInput" type="url" placeholder="Paste Power BI 'Publish to web' URL (e.g., https://app.powerbi.com/view?r=...)" class="flex-1 rounded-xl border border-blue-200/20 bg-slate-950/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+          <button id="loadPbiBtn" type="button" class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-500 transition-colors">
+            Load Live Report
+          </button>
+          <button id="clearPbiBtn" type="button" class="rounded-xl border border-blue-200/20 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-300 hover:text-white transition-colors">
+            Clear
+          </button>
+        </div>
+
+        <div id="pbiIframeWrapper" class="relative w-full overflow-hidden rounded-xl border border-blue-200/15 bg-slate-950/80" style="aspect-ratio: 16 / 9;">
+          <!-- Empty State Instructions -->
+          <div id="pbiPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600/20 text-sky-400 mb-4">
+              <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white">Ready for Live Power BI Embed</h3>
+            <p class="mt-2 max-w-md text-xs sm:text-sm text-slate-400">
+              In Power BI Service, open your published report &rarr; <strong>File</strong> &rarr; <strong>Embed report</strong> &rarr; <strong>Publish to web (public)</strong>, then paste the URL above to render your live interactive dashboard here.
+            </p>
+          </div>
+          <iframe id="pbiIframe" title="Live Power BI AMR Dashboard" class="hidden h-full w-full border-0" allowfullscreen="true"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. INTERACTIVE AMR RISK SIMULATOR (WOW FEATURE) ==================== -->
+    <section id="simulator" class="py-12 scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Interactive Decision Tool</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">AMR Resistance Risk Simulator</h2>
+        <p class="text-sm text-slate-400 mt-1">Explore how bacterial taxon, isolation source, and geographic context combine to elevate resistance risk.</p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Controls -->
+        <div class="lg:col-span-6 space-y-5">
+          <div>
+            <label for="simTaxon" class="block text-xs font-bold uppercase tracking-wider text-sky-300 mb-2">1. Bacterial Taxon</label>
+            <select id="simTaxon" class="w-full rounded-xl border border-blue-200/20 bg-slate-950/90 px-4 py-3 text-sm font-medium text-white focus:border-sky-400 focus:outline-none">
+              <option value="acinetobacter">Acinetobacter baumannii (78% MDR)</option>
+              <option value="aeromonas">Aeromonas hydrophila (100% MDR)</option>
+              <option value="enterobacter">Enterobacter cloacae (87% MDR)</option>
+              <option value="klebsiella">Klebsiella pneumoniae (High Clinical Burden)</option>
+              <option value="ecoli">E. coli &amp; Shigella (170K Tests)</option>
+              <option value="salmonella">Salmonella enterica (143K Tests)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="simSource" class="block text-xs font-bold uppercase tracking-wider text-sky-300 mb-2">2. Isolation Source</label>
+            <select id="simSource" class="w-full rounded-xl border border-blue-200/20 bg-slate-950/90 px-4 py-3 text-sm font-medium text-white focus:border-sky-400 focus:outline-none">
+              <option value="warwound">Warwound (5.17x Key Influencer)</option>
+              <option value="manure">Manure (5.16x Key Influencer)</option>
+              <option value="abattoir">Abattoir / Raw Food Carcass (5.16x Key Influencer)</option>
+              <option value="clinical">Clinical Blood / Sputum</option>
+              <option value="environmental">General Environmental</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="simCountry" class="block text-xs font-bold uppercase tracking-wider text-sky-300 mb-2">3. Country / Epidemiological Context</label>
+            <select id="simCountry" class="w-full rounded-xl border border-blue-200/20 bg-slate-950/90 px-4 py-3 text-sm font-medium text-white focus:border-sky-400 focus:outline-none">
+              <option value="taiwan">Taiwan (5.17x Key Influencer)</option>
+              <option value="greece">Greece (5.17x Key Influencer)</option>
+              <option value="afghanistan">Afghanistan (5.16x Key Influencer)</option>
+              <option value="global">Global Baseline (19.39% Avg)</option>
+            </select>
+          </div>
+
+          <p class="text-[11px] text-slate-400 italic border-l-2 border-sky-400/50 pl-3">
+            Note: Illustrative risk model grounded in this dataset's Power BI Key Influencers (up to 5.17x lift over the 19.39% baseline) and taxgroup MDR rates.
+          </p>
+        </div>
+
+        <!-- Output Gauge & Epidemiological Card -->
+        <div class="lg:col-span-6 flex flex-col items-center justify-center rounded-2xl border border-blue-200/15 bg-slate-950/65 p-6 text-center">
+          <!-- Animated Circular Gauge -->
+          <div class="relative flex h-44 w-44 items-center justify-center">
+            <svg class="h-full w-full -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(148, 163, 184, 0.15)" stroke-width="10" />
+              <circle id="gaugeProgress" cx="60" cy="60" r="50" fill="none" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="simScore" class="font-display text-4xl font-extrabold text-white">0%</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Est. Risk Index</span>
+            </div>
+          </div>
+
+          <!-- Multiplier & MDR Alert Badges -->
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <span id="simMultiplier" class="rounded-full bg-sky-500/15 border border-sky-400/30 px-3.5 py-1 text-xs font-bold text-sky-300">
+              Multiplier: 4.8x vs Baseline
+            </span>
+            <span id="simMdrBadge" class="rounded-full bg-rose-500/15 border border-rose-400/30 px-3.5 py-1 text-xs font-bold text-rose-300">
+              High MDR Alert
+            </span>
+          </div>
+
+          <!-- Dynamic Interpretation -->
+          <p id="simSummary" class="mt-4 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
+            Loading epidemiological interpretation...
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. KEY INSIGHTS & STAR SCHEMA DATA MODEL ==================== -->
+    <section id="findings" class="py-12 scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Executive Takeaways</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Key Analytical Findings</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass-card glass-card-hover rounded-2xl p-6">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400 mb-4 font-display font-extrabold">01</div>
+          <h3 class="font-display text-lg font-bold text-white">5.17x Geographic &amp; Source Lift</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+            AI Key Influencers reveal that isolates from <strong class="text-white">Taiwan, Greece, and warwound samples</strong> are over <strong class="text-sky-300">5.17x more likely</strong> to exhibit resistance compared to the 19.39% global baseline.
+          </p>
+        </div>
+        <div class="glass-card glass-card-hover rounded-2xl p-6">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300 mb-4 font-display font-extrabold">02</div>
+          <h3 class="font-display text-lg font-bold text-white">Critical MDR Concentration</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+            While <strong class="text-white">E. coli &amp; Salmonella</strong> dominate testing volume (313K combined tests), opportunistic pathogens like <strong class="text-sky-300">Aeromonas hydrophila &amp; Cronobacter</strong> reach <strong class="text-rose-400">100% MDR</strong>.
+          </p>
+        </div>
+        <div class="glass-card glass-card-hover rounded-2xl p-6">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 mb-4 font-display font-extrabold">03</div>
+          <h3 class="font-display text-lg font-bold text-white">Post-2018 Surveillance Surge</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+            Global isolate submissions scaled rapidly from <strong class="text-white">40K in 2016</strong> to a peak of <strong class="text-sky-300">282K in 2023</strong>, averaging <strong class="text-white">7.16 AMR genes</strong> and <strong class="text-white">14.18 virulence genes</strong> per isolate.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAR SCHEMA DATA MODEL -->
+    <section id="datamodel" class="py-10 scroll-mt-20">
+      <div class="glass-card rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Power BI Engineering</span>
+            <h2 class="font-display text-2xl font-extrabold text-white mt-1">Star Schema &amp; DAX Architecture</h2>
+          </div>
+          <span class="inline-flex items-center gap-2 rounded-full bg-blue-500/15 border border-blue-400/30 px-3.5 py-1.5 text-xs font-semibold text-sky-300 self-start">
+            Dynamic Field Parameters Enabled
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Fact Tables -->
+          <div class="rounded-xl border border-sky-400/30 bg-blue-950/40 p-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300 mb-3">Fact Tables</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-lg bg-blue-600/30 border border-blue-400/40 px-3 py-1.5 text-xs font-bold text-white">fact (505K AST Tests)</span>
+              <span class="rounded-lg bg-blue-600/30 border border-blue-400/40 px-3 py-1.5 text-xs font-bold text-white">fact_isolate (3M Isolates)</span>
+              <span class="rounded-lg bg-indigo-600/30 border border-indigo-400/40 px-3 py-1.5 text-xs font-bold text-indigo-200">Key_Influencers_Table</span>
+            </div>
+          </div>
+
+          <!-- Dimension Tables -->
+          <div class="rounded-xl border border-blue-200/15 bg-slate-950/60 p-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Dimension Tables</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200">biosample</span>
+              <span class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200">test_dim</span>
+              <span class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200">date_dim</span>
+              <span class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200">bioproject</span>
+              <span class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200">tax_dim</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Parameters & DAX -->
+          <div class="rounded-xl border border-blue-200/15 bg-slate-950/60 p-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Field Parameters &amp; Key DAX</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-lg bg-sky-500/10 border border-sky-400/25 px-2.5 py-1.5 text-xs font-medium text-sky-300">Map Metrics</span>
+              <span class="rounded-lg bg-sky-500/10 border border-sky-400/25 px-2.5 py-1.5 text-xs font-medium text-sky-300">Line Metrics</span>
+              <span class="rounded-lg bg-sky-500/10 border border-sky-400/25 px-2.5 py-1.5 text-xs font-medium text-sky-300">Scatter X / Y</span>
+              <span class="rounded-lg bg-sky-500/10 border border-sky-400/25 px-2.5 py-1.5 text-xs font-medium text-sky-300">Histogram Axis</span>
+              <span class="rounded-lg bg-rose-500/10 border border-rose-400/25 px-2.5 py-1.5 text-xs font-medium text-rose-300">% MDR &amp; % Resistant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 6. FOOTER ==================== -->
+  <footer class="border-t border-blue-200/15 bg-[#040812]/90 py-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="font-display text-sm font-bold text-white">AMR Global Intelligence Portal</p>
+        <p class="text-xs text-slate-400 mt-0.5">Built for Epidemiological &amp; Power BI Portfolio Presentation</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="showToast('Replace this link with your hosted .pbix file URL!')" class="rounded-xl border border-blue-200/20 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-sky-300 hover:border-sky-400/50 transition-all">
+          Download .pbix
+        </button>
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-blue-200/20 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-all">
+          GitHub Repository
+        </a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-blue-200/20 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-all">
+          LinkedIn Profile
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== PRESENTATION QR MODAL ==================== -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 text-center relative fade-in">
+      <button id="closeQrBtn" type="button" aria-label="Close modal" class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <h3 class="font-display text-lg font-bold text-white">Live Presentation QR</h3>
+      <p class="mt-1 text-xs text-slate-400">Scan with a phone camera to open this AMR portal live</p>
+      <div class="mt-5 inline-flex items-center justify-center rounded-2xl bg-white p-3.5 shadow-xl">
+        <img id="qrImage" src="" alt="Presentation QR Code" class="h-44 w-44 rounded-lg" onerror="this.src='https://placehold.co/176x176/0F172A/38BDF8?text=QR+Code'" />
+      </div>
+      <div class="mt-4 flex items-center gap-2">
+        <input id="qrUrlText" type="text" readonly class="flex-1 rounded-lg border border-blue-200/15 bg-slate-950 px-3 py-2 text-xs text-slate-300 focus:outline-none" />
+        <button id="copyUrlBtn" type="button" class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-500 transition-colors">
+          Copy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl border border-sky-400/40 bg-slate-900/95 px-4 py-3 text-xs font-semibold text-sky-200 shadow-2xl backdrop-blur-md"></div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // ---------- Toast Notification Helper ----------
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    // ---------- Animated KPI Counters ----------
+    function animateCounters() {
+      const counters = document.querySelectorAll('.kpi-counter');
+      counters.forEach((el) => {
+        const target = parseFloat(el.dataset.target);
+        const suffix = el.dataset.suffix || '';
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const duration = 1200;
+        const startTime = performance.now();
+
+        function update(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = target * eased;
+          el.textContent = current.toFixed(decimals) + suffix;
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          } else {
+            el.textContent = target.toFixed(decimals) + suffix;
+          }
+        }
+        requestAnimationFrame(update);
+      });
+    }
+
+    // ---------- Chart.js Global Defaults ----------
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    const chartsInitialized = {};
+
+    function initTabCharts(tabId) {
+      if (chartsInitialized[tabId]) return;
+      chartsInitialized[tabId] = true;
+
+      if (tabId === 'tab-overview') {
+        // 1. Top Antibiotics Bar Chart
+        new Chart(document.getElementById('chartAntibiotics'), {
+          type: 'bar',
+          data: {
+            labels: ['Gentamicin', 'Ciprofloxacin', 'Tetracycline', 'TMP-SMX', 'Ampicillin', 'Amox-Clav', 'Ceftriaxone'],
+            datasets: [
+              {
+                label: 'Susceptible (K)',
+                data: [22.1, 21.8, 13.1, 18.0, 12.2, 14.5, 15.8],
+                backgroundColor: '#38BDF8',
+                borderRadius: 4
+              },
+              {
+                label: 'Resistant (K)',
+                data: [4.8, 6.4, 12.1, 3.8, 8.2, 2.8, 5.2],
+                backgroundColor: '#F43F5E',
+                borderRadius: 4
+              },
+              {
+                label: 'Other / Not Defined (K)',
+                data: [5.1, 1.8, 3.8, 3.7, 3.6, 5.2, 0.8],
+                backgroundColor: '#1E3A8A',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, title: { display: true, text: 'Total Tests (K)' } }
+            },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14 } } }
+          }
+        });
+
+        // 2. Phenotype Donut Chart
+        new Chart(document.getElementById('chartPhenotype'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Susceptible (62.1%)', 'Resistant (19.39%)', 'Not Defined (16.33%)', 'Intermediate (2.06%)'],
+            datasets: [{
+              data: [314, 98, 83, 10.4],
+              backgroundColor: ['#38BDF8', '#F43F5E', '#334155', '#F59E0B'],
+              borderColor: '#060B16',
+              borderWidth: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      if (tabId === 'tab-resistance') {
+        // 3. Smooth Line Chart: Total Isolates by Year
+        new Chart(document.getElementById('chartYearTrend'), {
+          type: 'line',
+          data: {
+            labels: ['2010', '2012', '2014', '2016', '2018', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+            datasets: [{
+              label: 'Total Isolates (K)',
+              data: [1, 2, 10, 40, 120, 215, 230, 195, 282, 160, 135, 72],
+              borderColor: '#38BDF8',
+              backgroundColor: 'rgba(56, 189, 248, 0.14)',
+              fill: true,
+              tension: 0.4,
+              pointRadius: 4,
+              pointBackgroundColor: '#2563EB',
+              pointBorderColor: '#FFFFFF',
+              pointBorderWidth: 1.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, max: 300, title: { display: true, text: 'Isolates (K)' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      if (tabId === 'tab-patterns') {
+        // 4. Top Bacterial Taxgroups Bar Chart
+        new Chart(document.getElementById('chartTaxgroups'), {
+          type: 'bar',
+          data: {
+            labels: ['E. coli & Shigella', 'Salmonella enterica', 'Campylobacter jejuni', 'Klebsiella pneumoniae', 'Staph. pseudintermedius', 'Acinetobacter baumannii'],
+            datasets: [{
+              label: 'Total Tests (K)',
+              data: [170, 143, 40, 37, 36, 24],
+              backgroundColor: ['#2563EB', '#38BDF8', '#0EA5E9', '#6366F1', '#3B82F6', '#1D4ED8'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, title: { display: true, text: 'Total Tests (K)' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      if (tabId === 'tab-mdr') {
+        // 5. Horizontal Bar Chart: % MDR by Taxgroup
+        new Chart(document.getElementById('chartMdr'), {
+          type: 'bar',
+          data: {
+            labels: [
+              'Aeromonas hydrophila', 'Citrobacter portucalensis', 'Corynebacterium striatum',
+              'Cronobacter', 'Enterobacter asburiae', 'Enterobacter hormaechei',
+              'Enterobacter cloacae', 'Morganella morganii', 'Acinetobacter baumannii',
+              'Enterococcus faecium', 'Serratia marcescens'
+            ],
+            datasets: [{
+              label: '% MDR',
+              data: [100, 100, 100, 100, 93, 88, 87, 81, 78, 71, 70],
+              backgroundColor: (ctx) => ctx.raw >= 95 ? '#F43F5E' : (ctx.raw >= 85 ? '#38BDF8' : '#2563EB'),
+              borderRadius: 5
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { beginAtZero: true, max: 100, title: { display: true, text: 'Multi-Drug Resistance (%)' } },
+              y: { grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      if (tabId === 'tab-influencers') {
+        // 6. Key Influencers Comparison Bar Chart
+        new Chart(document.getElementById('chartInfluencers'), {
+          type: 'bar',
+          data: {
+            labels: ['Taiwan', 'Greece', 'Warwound', 'Afghanistan', 'Manure', 'Global Avg'],
+            datasets: [{
+              label: '% Resistant',
+              data: [96, 94, 93, 89, 86, 19.39],
+              backgroundColor: ['#38BDF8', '#2563EB', '#2563EB', '#1D4ED8', '#1D4ED8', '#F43F5E'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, max: 100, title: { display: true, text: 'Resistant Rate (%)' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    // ---------- Dashboard Tab Switching ----------
+    document.querySelectorAll('.dash-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.tab;
+
+        document.querySelectorAll('.dash-tab').forEach((b) => {
+          b.classList.remove('tab-btn-active');
+          b.classList.add('border-blue-200/15', 'bg-slate-900/60', 'text-slate-300');
+        });
+        btn.classList.add('tab-btn-active');
+        btn.classList.remove('border-blue-200/15', 'bg-slate-900/60', 'text-slate-300');
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.add('hidden');
+        });
+        document.getElementById(targetId).classList.remove('hidden');
+        initTabCharts(targetId);
+      });
+    });
+
+    // ---------- Mode Switcher (Web Preview vs Live Power BI iframe) ----------
+    const modeWebBtn = document.getElementById('modeWebBtn');
+    const modeEmbedBtn = document.getElementById('modeEmbedBtn');
+    const webPreviewContainer = document.getElementById('webPreviewContainer');
+    const powerBiEmbedContainer = document.getElementById('powerBiEmbedContainer');
+
+    modeWebBtn.addEventListener('click', () => {
+      webPreviewContainer.classList.remove('hidden');
+      powerBiEmbedContainer.classList.add('hidden');
+      modeWebBtn.className = 'rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow';
+      modeEmbedBtn.className = 'rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+    });
+
+    modeEmbedBtn.addEventListener('click', () => {
+      webPreviewContainer.classList.add('hidden');
+      powerBiEmbedContainer.classList.remove('hidden');
+      modeEmbedBtn.className = 'rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow';
+      modeWebBtn.className = 'rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+    });
+
+    // Live Power BI iframe loader
+    document.getElementById('loadPbiBtn').addEventListener('click', () => {
+      const url = document.getElementById('pbiUrlInput').value.trim();
+      if (!url || !url.startsWith('http')) {
+        showToast('Please paste a valid Power BI Publish to Web URL starting with https://');
+        return;
+      }
+      const iframe = document.getElementById('pbiIframe');
+      iframe.src = url;
+      iframe.classList.remove('hidden');
+      document.getElementById('pbiPlaceholder').classList.add('hidden');
+      showToast('Live Power BI report loaded!');
+    });
+
+    document.getElementById('clearPbiBtn').addEventListener('click', () => {
+      document.getElementById('pbiUrlInput').value = '';
+      const iframe = document.getElementById('pbiIframe');
+      iframe.src = '';
+      iframe.classList.add('hidden');
+      document.getElementById('pbiPlaceholder').classList.remove('hidden');
+    });
+
+    // ---------- Interactive AMR Risk Simulator ----------
+    const taxonData = {
+      aeromonas: { name: 'Aeromonas hydrophila', mdr: 100, baseRisk: 38 },
+      enterobacter: { name: 'Enterobacter cloacae', mdr: 87, baseRisk: 32 },
+      acinetobacter: { name: 'Acinetobacter baumannii', mdr: 78, baseRisk: 30 },
+      klebsiella: { name: 'Klebsiella pneumoniae', mdr: 65, baseRisk: 24 },
+      ecoli: { name: 'E. coli & Shigella', mdr: 48, baseRisk: 18 },
+      salmonella: { name: 'Salmonella enterica', mdr: 42, baseRisk: 15 }
+    };
+
+    const sourceData = {
+      warwound: { name: 'warwound', boost: 34, mult: 5.17 },
+      manure: { name: 'manure', boost: 31, mult: 5.16 },
+      abattoir: { name: 'abattoir / raw food', boost: 30, mult: 5.16 },
+      clinical: { name: 'clinical blood/sputum', boost: 18, mult: 2.4 },
+      environmental: { name: 'general environmental', boost: 10, mult: 1.4 }
+    };
+
+    const countryData = {
+      taiwan: { name: 'Taiwan', boost: 28, mult: 5.17 },
+      greece: { name: 'Greece', boost: 27, mult: 5.17 },
+      afghanistan: { name: 'Afghanistan', boost: 26, mult: 5.16 },
+      global: { name: 'Global Baseline', boost: 0, mult: 1.0 }
+    };
+
+    function updateSimulator() {
+      const t = taxonData[document.getElementById('simTaxon').value];
+      const s = sourceData[document.getElementById('simSource').value];
+      const c = countryData[document.getElementById('simCountry').value];
+
+      const riskScore = Math.min(99, Math.max(12, Math.round(t.baseRisk + s.boost + c.boost)));
+      const effectiveMult = Math.min(5.17, Math.max(1.0, ((s.mult + c.mult) / 2))).toFixed(2);
+
+      // Update Circular Gauge
+      const circumference = 314.16;
+      const offset = circumference - (riskScore / 100) * circumference;
+      const gauge = document.getElementById('gaugeProgress');
+      gauge.style.strokeDashoffset = offset;
+
+      let color = '#38BDF8';
+      let mdrLabel = 'Moderate MDR Risk';
+      let badgeClass = 'rounded-full bg-sky-500/15 border border-sky-400/30 px-3.5 py-1 text-xs font-bold text-sky-300';
+
+      if (riskScore >= 75) {
+        color = '#F43F5E';
+        mdrLabel = `Critical MDR Alert (${t.mdr}% Taxon MDR)`;
+        badgeClass = 'rounded-full bg-rose-500/15 border border-rose-400/30 px-3.5 py-1 text-xs font-bold text-rose-300';
+      } else if (riskScore >= 45) {
+        color = '#F59E0B';
+        mdrLabel = `Elevated MDR Watch (${t.mdr}% Taxon MDR)`;
+        badgeClass = 'rounded-full bg-amber-500/15 border border-amber-400/30 px-3.5 py-1 text-xs font-bold text-amber-300';
+      }
+
+      gauge.style.stroke = color;
+      document.getElementById('simScore').textContent = riskScore + '%';
+      document.getElementById('simMultiplier').textContent = `Est. Lift: ${effectiveMult}x vs 19.39% Baseline`;
+      const mdrBadge = document.getElementById('simMdrBadge');
+      mdrBadge.textContent = mdrLabel;
+      mdrBadge.className = badgeClass;
+
+      document.getElementById('simSummary').innerHTML =
+        `<strong>${t.name}</strong> isolated from <strong>${s.name}</strong> in <strong>${c.name}</strong> projects an estimated <strong>${riskScore}%</strong> resistance risk index, driven by a <strong>${t.mdr}%</strong> taxon MDR profile and high-impact Key Influencer factors.`;
+    }
+
+    ['simTaxon', 'simSource', 'simCountry'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', updateSimulator);
+    });
+
+    // ---------- Presentation QR Modal ----------
+    const qrModal = document.getElementById('qrModal');
+    const qrImage = document.getElementById('qrImage');
+    const qrUrlText = document.getElementById('qrUrlText');
+
+    document.getElementById('openQrBtn').addEventListener('click', () => {
+      const currentUrl = window.location.href.startsWith('http')
+        ? window.location.href
+        : 'https://your-username.github.io/amr-intelligence-portal/';
+      qrUrlText.value = currentUrl;
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}`;
+      qrModal.classList.remove('hidden');
+      qrModal.classList.add('flex');
+    });
+
+    document.getElementById('closeQrBtn').addEventListener('click', () => {
+      qrModal.classList.add('hidden');
+      qrModal.classList.remove('flex');
+    });
+
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) {
+        qrModal.classList.add('hidden');
+        qrModal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('copyUrlBtn').addEventListener('click', () => {
+      qrUrlText.select();
+      document.execCommand('copy');
+      showToast('Portal URL copied to clipboard!');
+    });
+
+    // ---------- Initialize on Load ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      animateCounters();
+      initTabCharts('tab-overview');
+      updateSimulator();
+    });
+  </script>
+</body>
+</html>
